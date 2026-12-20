@@ -4,14 +4,31 @@
   const root = document.getElementById('app');
   const storageKey = 'ielts-word-studio-v1';
   const weekNames = ['第一个七天', '第二个七天', '第三个七天', '第四个七天', '第五个七天', '第六个七天', '第七个七天'];
-  const descriptions = ['从日常生活出发，建立英语基础。', '拓展居住、旅行、教育与文化词汇。', '用常用动作和场景词表达自己。', '走进科技、社会与雅思图表话题。', '连接生活场景与基础学术表达。', '练习校园、出行、饮食与运动词汇。', '从职场与生活开支过渡到学术写作。'];
+  const descriptions = ['从日常生活出发，建立英语基础。', '拓展居住、旅行、教育与文化词汇。', '用常用动作和场景词表达自己。', '走进科技、社会与雅思图表话题。', '连接生活场景与基础学术表达。', '从教育、就业和城市发展学会分析社会现象。', '解读研究数据，辨析因果关系，评价证据并综合论点。'];
   const accents = ['#6854cd', '#319886', '#ca8b3c', '#5b85c9', '#bc6e96', '#367e9a', '#995d42'];
   const tints = ['#eeebfc', '#e8f5f0', '#fbf1e2', '#eaf0fb', '#f9eaf3', '#e4f3f8', '#faeee4'];
+  // Quiz answers store word indices. Keep earlier lessons available in exports
+  // without applying their scores or drafts to the revised word lists.
+  function upgradeLessons(record) {
+    if (record.academicWeeks === 1) return record;
+    for (let id = 36; id <= 49; id++) {
+      const state = record.days[id];
+      if (!state) continue;
+      if (state.studied.length || state.tests.length || state.quiz || state.cursor || Object.keys(state.drafts).length) {
+        record.previousWeeks ||= {};
+        record.previousWeeks[id] = state;
+      }
+      delete record.days[id];
+    }
+    record.academicWeeks = 1;
+    return record;
+  }
   let progress = {version: 1, days: {}, lastDay: 1};
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved?.version === 1 && saved.days && typeof saved.days === 'object') progress = saved;
+    if (saved?.version === 1 && saved.days && typeof saved.days === 'object') progress = upgradeLessons(saved);
   } catch { document.getElementById('storage-status').textContent = ' 当前浏览器无法读取学习记录。'; }
+  upgradeLessons(progress);
   let exerciseIndex = 0;
   let freeWriting = false;
   let toastTimer;
@@ -268,6 +285,7 @@
       if(file.size>5000000)throw new Error('文件过大');
       const data=JSON.parse(await file.text());
       if(data.version!==1||!data.days||typeof data.days!=='object'||Array.isArray(data.days))throw new Error('格式错误');
+      upgradeLessons(data);
       for(const [id,state] of Object.entries(data.days)){
         const day=days.find(d=>String(d.day)===id);
         if(!day||!Array.isArray(state.studied)||!Array.isArray(state.tests)||!state.drafts||state.tests.length>30)throw new Error('记录无效');
