@@ -3,10 +3,10 @@
   const days = window.WORD_DAYS;
   const root = document.getElementById('app');
   const storageKey = 'ielts-word-studio-v1';
-  const weekNames = ['第一个七天', '第二个七天', '第三个七天', '第四个七天', '第五个七天'];
-  const descriptions = ['从日常生活出发，建立英语基础。', '拓展居住、旅行、教育与文化词汇。', '用常用动作和场景词表达自己。', '走进科技、社会与雅思图表话题。', '连接生活场景与基础学术表达。'];
-  const accents = ['#6854cd', '#319886', '#ca8b3c', '#5b85c9', '#bc6e96'];
-  const tints = ['#eeebfc', '#e8f5f0', '#fbf1e2', '#eaf0fb', '#f9eaf3'];
+  const weekNames = ['第一个七天', '第二个七天', '第三个七天', '第四个七天', '第五个七天', '第六个七天', '第七个七天'];
+  const descriptions = ['从日常生活出发，建立英语基础。', '拓展居住、旅行、教育与文化词汇。', '用常用动作和场景词表达自己。', '走进科技、社会与雅思图表话题。', '连接生活场景与基础学术表达。', '练习校园、出行、饮食与运动词汇。', '从职场与生活开支过渡到学术写作。'];
+  const accents = ['#6854cd', '#319886', '#ca8b3c', '#5b85c9', '#bc6e96', '#367e9a', '#995d42'];
+  const tints = ['#eeebfc', '#e8f5f0', '#fbf1e2', '#eaf0fb', '#f9eaf3', '#e4f3f8', '#faeee4'];
   let progress = {version: 1, days: {}, lastDay: 1};
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -51,9 +51,9 @@
       const latest = tests.at(-1);
       return total + (latest?.answers.filter(answer => answer.correct).length || 0);
     }, 0);
-    root.innerHTML = `<section class="hero"><div><span class="eyebrow">YOUR DAILY ENGLISH PRACTICE</span><h1>每天30词，<br>让英语一点点成为习惯。</h1><p>拆音节，读例句，试着用英语表达。<br>最后用一次默写，看看自己记住了多少。</p></div><div class="hero-art" aria-hidden="true"><div class="mini-word"><strong>progress</strong><span>prog · ress</span></div><div class="art-bubble">✦</div><div class="art-tag">每一步，都算进步</div></div></section><section class="summary-row"><div class="stat"><div><b>${studied}<small>已学习 / 1050词</small></b></div><span class="stat-icon">✓</span></div><div class="stat"><div><b>${tested}<small>已测验 / 35天</small></b></div><span class="stat-icon">▤</span></div><div class="stat"><div><b>${mastered}<small>最近整日默写答对词数</small></b></div><span class="stat-icon">Aa</span></div></section><div class="section-title"><h2>选择你的七天计划</h2><span>每周7天 · 每天30词 · 共1050词</span></div><div class="week-grid">${weekNames.map((name, i) => {
+    root.innerHTML = `<section class="hero"><div><span class="eyebrow">YOUR DAILY ENGLISH PRACTICE</span><h1>每天30词，<br>让英语一点点成为习惯。</h1><p>拆音节，读例句，试着用英语表达。<br>最后用一次默写，看看自己记住了多少。</p></div><div class="hero-art" aria-hidden="true"><div class="mini-word"><strong>progress</strong><span>prog · ress</span></div><div class="art-bubble">✦</div><div class="art-tag">每一步，都算进步</div></div></section><section class="summary-row"><div class="stat"><div><b>${studied}<small>已学习 / ${days.length*30}词</small></b></div><span class="stat-icon">✓</span></div><div class="stat"><div><b>${tested}<small>已测验 / ${days.length}天</small></b></div><span class="stat-icon">▤</span></div><div class="stat"><div><b>${mastered}<small>最近整日默写答对词数</small></b></div><span class="stat-icon">Aa</span></div></section><div class="section-title"><h2>选择你的七天计划</h2><span>每周7天 · 每天30词 · 共${days.length*30}词</span></div><div class="week-grid">${weekNames.map((name, i) => {
       const count = days.slice(i*7, i*7+7).reduce((n, day) => n + dayState(day.day).studied.length, 0);
-      return `<button class="week-card" data-week="${i+1}" style="--accent:${accents[i]};--tint:${tints[i]}"><span class="week-icon" aria-hidden="true">${['Aa','▧','◈','▥','✦'][i]}</span><h3>${name}</h3><p>${descriptions[i]}</p><div class="meta"><span>第${i*7+1}—${i*7+7}天 · 210词</span><span>${count}/210</span></div><div class="bar"><i style="width:${percentage(count,210)}%"></i></div><span class="enter">进入学习</span></button>`;
+      return `<button class="week-card" data-week="${i+1}" style="--accent:${accents[i]};--tint:${tints[i]}"><span class="week-icon" aria-hidden="true">${['Aa','▧','◈','▥','✦','◎','◇'][i]}</span><h3>${name}</h3><p>${descriptions[i]}</p><div class="meta"><span>第${i*7+1}—${i*7+7}天 · 210词</span><span>${count}/210</span></div><div class="bar"><i style="width:${percentage(count,210)}%"></i></div><span class="enter">进入学习</span></button>`;
     }).join('')}<div class="resume-panel"><h3>${studied ? '继续上次的学习' : '从第一个单词开始'}</h3><p>先熟悉词义和搭配，再练习造句，<br>学完后用默写巩固记忆。</p><a class="primary" href="#day/${progress.lastDay || 1}/learn">${studied ? `继续第${progress.lastDay}天` : '开始第1天'}</a></div></div>`;
     root.querySelectorAll('[data-week]').forEach(button => button.onclick = () => location.hash = `week/${button.dataset.week}`);
   }
@@ -249,9 +249,9 @@
     document.getElementById('redo').onclick=()=>startQuiz(day,day.words.map((_,i)=>i));
   }
   function render() {
-    if(!Array.isArray(days)||days.length!==35){root.textContent='词库未能加载，请刷新页面重试。';return;}
+    if(!Array.isArray(days)||days.length!==weekNames.length*7){root.textContent='词库未能加载，请刷新页面重试。';return;}
     const parts=location.hash.replace(/^#/, '').split('/');
-    if(parts[0]==='week'&&Number(parts[1])>=1&&Number(parts[1])<=5)weekPage(Number(parts[1]));
+    if(parts[0]==='week'&&Number(parts[1])>=1&&Number(parts[1])<=weekNames.length)weekPage(Number(parts[1]));
     else if(parts[0]==='day'&&days.some(day=>day.day===Number(parts[1]))){renderDay(days[Number(parts[1])-1],['learn','typing','write','quiz'].includes(parts[2])?parts[2]:'learn');}
     else home();
     window.scrollTo(0,0);
